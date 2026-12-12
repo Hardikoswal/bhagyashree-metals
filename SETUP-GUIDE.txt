@@ -1,0 +1,40 @@
+BHAGYASHREE METALS — FIREBASE OWNER PANEL SETUP
+
+IMPORTANT
+The owner-panel URL is not secret authentication. GitHub Pages is static hosting, so the page can be discovered. Firebase Authentication plus the security rules below protect the data. Do not publish passwords, service-account keys, or private credentials.
+
+A. CREATE FIREBASE PROJECT
+1. Open https://console.firebase.google.com/ and create a project (for example bhagyashree-metals).
+2. Add a Web app in Project settings. Copy its Firebase config into firebase-config.js, replacing every PASTE_ placeholder. The web config is intended for the browser; do not put service-account credentials here.
+3. In Authentication > Sign-in method, enable Email/Password.
+4. In Authentication > Users, add your own owner email and a strong unique password. Do not share the password.
+5. Open that user record and copy its UID.
+6. Replace REPLACE_WITH_OWNER_UID in owner-panel/index.html, firestore.rules, and storage.rules with the exact UID.
+7. Create a Firestore database in production mode. In Firestore > Rules, publish the contents of firestore.rules.
+8. Enable Storage, then publish storage.rules in Storage > Rules.
+9. In Firebase Authentication > Settings > Authorized domains, ensure YOUR-GITHUB-USERNAME.github.io is listed.
+
+B. PUBLISH ON GITHUB PAGES
+1. Upload the complete contents of this package to the ROOT of your GitHub repository, keeping the owner-panel folder and firebase-config.js at the same level as index.html.
+2. Commit the changes. In repository Settings > Pages, choose Deploy from a branch, branch main, folder /(root), then Save.
+3. Public website: https://YOUR-GITHUB-USERNAME.github.io/REPOSITORY-NAME/
+4. Owner panel: https://YOUR-GITHUB-USERNAME.github.io/REPOSITORY-NAME/owner-panel/
+5. Save the owner-panel URL in your own password manager/bookmarks. It is not linked from the public page, but do not treat the URL as a security barrier.
+
+C. USE THE OWNER PANEL
+1. Open the owner-panel URL and sign in with the owner email/password created in Firebase Authentication.
+2. Products tab: Add product, enter its name/category/price/description, optionally upload an image (max 5 MB), then Save product. Use Edit or Delete beside a product to manage it.
+3. Shop information tab: update phone, address, timings, or map URL and Save.
+4. Click Log out when finished.
+5. The public page reads products and shop details from Firestore and updates when the data changes.
+
+D. INITIAL CATALOGUE / FIRST RUN
+On the first Owner Panel login, use “Import current website catalogue” to copy the six existing starter products into Firestore. This preserves the current catalogue as the starting cloud catalogue. Then edit those products or add your real product details. Once imported, Firestore becomes the live catalogue. Add your shop information in the Shop information tab.
+
+E. SECURITY / LIMITATIONS
+- Never commit a Firebase service-account JSON file or private key.
+- Keep the Firestore and Storage rules restricted to your exact owner UID. Do not replace them with allow read, write: if true.
+- The Firebase web config is public by design; security comes from Authentication and Security Rules.
+- The UID in the UI is an extra guard; Firestore/Storage rules are the actual server-side permission checks.
+- This is a single-owner starter portal. For multiple staff accounts, implement custom claims or an explicit allow-list in rules.
+- Test with the owner account and a separate signed-out/incognito browser: visitors should read the catalogue but must not write.
